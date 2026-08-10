@@ -135,7 +135,7 @@ function initMap(token){
   if(!token||map)return;
   mapboxgl.accessToken=token;
   document.querySelector('#mapLoading')?.remove();
-  map=new mapboxgl.Map({container:'map',style:'mapbox://styles/mapbox/standard',center:[106.8272,-6.1754],zoom:15.6,pitch:62,bearing:-18,antialias:true,dragRotate:true,touchZoomRotate:true,touchPitch:true});
+  map=new mapboxgl.Map({container:'map',style:'mapbox://styles/fajartegar/cmsmocxzu011r01sdbaf8876r',center:[106.8272,-6.1754],zoom:15.6,pitch:55,bearing:-12.8,antialias:true,dragRotate:true,touchZoomRotate:true,touchPitch:true});
   map.dragRotate.enable();
   map.touchZoomRotate.enableRotation();
   enableMiddleMouseRotate();
@@ -180,6 +180,7 @@ const toolTitle=document.querySelector('#toolTitle');
 const toolEyebrow=document.querySelector('#toolEyebrow');
 const toolContent=document.querySelector('#toolContent');
 const basemaps=[
+  {name:'Fajartegar Standard',style:'mapbox://styles/fajartegar/cmsmocxzu011r01sdbaf8876r',color:'linear-gradient(135deg,#dce5de,#648275)'},
   {name:'Standard 3D',style:'mapbox://styles/mapbox/standard',color:'linear-gradient(135deg,#d5dfd6,#869c8e)'},
   {name:'Satellite',style:'mapbox://styles/mapbox/standard-satellite',color:'linear-gradient(135deg,#345343,#9b8262)'},
   {name:'Streets',style:'mapbox://styles/mapbox/streets-v12',color:'linear-gradient(135deg,#d9ecf2,#f2d3a9)'},
@@ -195,7 +196,7 @@ document.querySelector('#settingsMenu').addEventListener('click',()=>openTool('M
 document.querySelector('#helpMenu').addEventListener('click',()=>openTool('Navigation help',`<div class="tool-section"><small>MAP CONTROLS</small><p class="tool-info"><b>Pan</b> — klik kiri + geser<br><b>Rotate</b> — klik tengah + geser<br><b>Zoom</b> — scroll mouse<br><b>Measure</b> — pilih ikon ⌁ lalu klik titik<br><b>Mobile</b> — gunakan dua jari untuk rotasi</p></div>`,'HELP'));
 document.querySelector('#shareMenu').addEventListener('click',async()=>{const center=map?.getCenter();const url=new URL(location.href);if(center){url.searchParams.set('lng',center.lng.toFixed(5));url.searchParams.set('lat',center.lat.toFixed(5));url.searchParams.set('z',map.getZoom().toFixed(2))}try{await navigator.clipboard.writeText(url);showToast('Link peta berhasil disalin')}catch(error){prompt('Salin link peta:',url)}});
 document.querySelector('#publishMenu').addEventListener('click',()=>window.open('https://github.com/fajartegar/3d-building-portfolio/actions','_blank'));
-toolContent.addEventListener('click',event=>{const option=event.target.closest('.basemap-option');if(!option||!map)return;document.querySelectorAll('.basemap-option').forEach(button=>button.classList.toggle('active',button===option));map.setStyle(option.dataset.style);showToast('Basemap sedang dimuat')});
+toolContent.addEventListener('click',event=>{const option=event.target.closest('.basemap-option');if(!option||!map)return;document.querySelectorAll('.basemap-option').forEach(button=>button.classList.toggle('active',button===option));document.querySelector('#activeStyleName').textContent=option.querySelector('b').textContent;map.setStyle(option.dataset.style);showToast('Basemap sedang dimuat')});
 toolContent.addEventListener('change',event=>{if(!event.target.dataset.config||!map)return;try{map.setConfigProperty('basemap',event.target.dataset.config,event.target.checked)}catch(error){showToast('Pengaturan ini khusus Mapbox Standard')}});
 
 const configuredToken=window.BUILDORA_CONFIG?.mapboxToken||localStorage.getItem('buildora-mapbox-token');
