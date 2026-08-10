@@ -1,127 +1,78 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Buildora — platform visualisasi dan portofolio gedung 3D untuk Mapbox." />
-  <title>Buildora — 3D Buildings for Mapbox</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="description" content="Buildora 3D Building WebGIS">
+  <title>Buildora Studio — 3D Buildings WebGIS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/camera-controls.css">
 </head>
 <body>
-  <header class="nav shell">
-    <a class="brand" href="#home" aria-label="Buildora home"><span class="brand-mark">B</span><span>BUILDORA</span></a>
-    <nav aria-label="Navigasi utama">
-      <a href="#work">Projects</a><a href="#process">Process</a><a href="#about">About</a>
+  <header class="topbar">
+    <button class="icon-button menu-button" id="menuButton" aria-label="Buka panel">☰</button>
+    <a class="logo" href="#" aria-label="Buildora Studio"><span>◇</span></a>
+    <div class="breadcrumb"><b>BUILDORA</b><span>›</span><strong>3D BUILDING STUDIO</strong><span class="saved"><i></i> Saved</span></div>
+    <nav class="top-actions" aria-label="Toolbar">
+      <button>Help</button><button>Data</button><button>History</button><button>Settings</button>
+      <button class="share">↗ Share</button><button class="publish">Publish…</button>
     </nav>
-    <a class="button button-small" href="#contact">Start a project <span>↗</span></a>
   </header>
 
-  <main>
-    <section class="hero shell" id="home">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> Map-ready architecture</p>
-        <h1>We build cities<br>for the <em>digital world.</em></h1>
-        <p class="hero-lead">Saya membuat model gedung 3D yang akurat, ringan, dan siap digunakan untuk Mapbox serta pengalaman geospasial interaktif.</p>
-        <div class="hero-actions">
-          <a class="button" href="#work">Explore our work <span>↓</span></a>
-          <button class="text-button" id="openMapButton">Open live map <span>↗</span></button>
-        </div>
-        <div class="hero-stats">
-          <div><strong>120+</strong><span>Models delivered</span></div>
-          <div><strong>18</strong><span>Cities mapped</span></div>
-          <div><strong>&lt; 2MB</strong><span>Average model size</span></div>
-        </div>
+  <main class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <div class="tabs"><button class="active">Layers</button><button>Global</button><button class="close-sidebar" id="closeSidebar">×</button></div>
+      <div class="layer-tools"><button class="add-layer">＋</button><button title="Folder">▱</button><button title="Search">⌕</button><span id="layerCount">9/9</span><button title="Filter">▽</button></div>
+      <div class="layers" id="layerList">
+        <div class="layer-row"><button class="caret">›</button><span class="layer-icon">⌖</span><span>Place labels</span><button class="visibility active" aria-label="Visibility">●</button></div>
+        <div class="layer-row"><button class="caret">›</button><span class="layer-icon">▦</span><span>Points of interest</span><button class="visibility active">●</button></div>
+        <div class="layer-row"><button class="caret">›</button><span class="layer-icon">⌁</span><span>Road network</span><button class="visibility active">●</button></div>
+        <div class="layer-row"><button class="caret">›</button><span class="layer-icon">△</span><span>Administrative boundaries</span><button class="visibility active">●</button></div>
+        <div class="layer-row"><button class="caret">›</button><span class="layer-icon">▧</span><span>Mapbox Standard 3D</span><button class="visibility active">●</button></div>
+        <section class="building-layer expanded">
+          <div class="layer-row group-row"><button class="caret">⌄</button><span class="layer-icon building-cube">◆</span><b>Custom 3D Models</b><button class="visibility active">●</button></div>
+          <div id="buildingChoices" class="building-choices"></div>
+        </section>
       </div>
-      <div class="hero-visual" aria-label="Ilustrasi gedung tiga dimensi">
-        <div class="sun"></div><div class="grid-plane"></div>
-        <div class="tower tower-a"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="tower tower-b"><i></i><i></i><i></i><i></i></div>
-        <div class="tower tower-c"><i></i><i></i><i></i></div>
-        <div class="map-label"><span></span> JAKARTA / 06°12′S</div>
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-      </div>
-    </section>
+      <div class="imports"><div><b>Models</b><button>＋ Add</button></div><p>GLB / glTF building assets</p><label class="upload-model">＋ Import 3D model<input type="file" accept=".glb,.gltf" disabled></label></div>
+      <div class="sidebar-status"><span>v1.0.0</span><span id="coordinates">0.000, 0.000</span></div>
+    </aside>
 
-    <section class="marquee" aria-hidden="true"><div>MAPBOX READY <b>◆</b> OPTIMIZED GLTF <b>◆</b> REAL-WORLD SCALE <b>◆</b> LOD SYSTEM <b>◆</b> MAPBOX READY <b>◆</b></div></section>
-
-    <section class="projects shell" id="work">
-      <div class="section-head">
-        <div><p class="eyebrow"><span></span> Selected work</p><h2>Buildings with<br><em>digital presence.</em></h2></div>
-        <div class="filters" role="group" aria-label="Filter proyek">
-          <button class="active" data-filter="all">All</button><button data-filter="commercial">Commercial</button><button data-filter="residential">Residential</button><button data-filter="landmark">Landmark</button>
-        </div>
+    <section class="map-area">
+      <div id="map">
+        <div class="map-loading" id="mapLoading"><div class="loader-logo">◇</div><strong>3D Building WebGIS</strong><p>Connect Mapbox to load the 3D building basemap</p><button id="connectButton">Connect Mapbox</button></div>
       </div>
-      <div class="project-grid" id="projectGrid"></div>
-    </section>
-
-    <section class="map-section" id="mapSection">
-      <div class="shell map-intro">
-        <div><p class="eyebrow light"><span></span> Live environment</p><h2>See every model<br><em>in its context.</em></h2></div>
-        <p>Preview our buildings on a real Mapbox scene. Select a pin to explore project information and location.</p>
-      </div>
-      <div class="map-shell shell">
-        <div id="map"><div class="map-placeholder"><span class="brand-mark">B</span><h3>Connect your Mapbox account</h3><p>Add a public access token to activate the interactive 3D map.</p><button class="button" id="tokenButton">Connect Mapbox <span>↗</span></button></div></div>
-        <div class="map-overlay"><span>LIVE PROJECT MAP</span><strong><i></i> 6 locations online</strong></div>
-      </div>
-    </section>
-
-    <section class="capabilities shell" id="about">
-      <div class="section-head">
-        <div><p class="eyebrow"><span></span> Technical capabilities</p><h2>Built for the<br><em>spatial web.</em></h2></div>
-        <p>Workflow yang memadukan kemampuan 3D modeling dan GIS untuk menghasilkan aset yang akurat secara visual maupun geografis.</p>
-      </div>
-      <div class="tech-grid">
-        <article><span>01</span><h3>Mapbox GL JS</h3><p>Custom layers, 3D terrain, camera interaction, popups, dan data-driven styling.</p><b>WEB GIS</b></article>
-        <article><span>02</span><h3>Blender</h3><p>Hard-surface modeling, UV mapping, baking, PBR materials, dan LOD production.</p><b>3D CREATION</b></article>
-        <article><span>03</span><h3>GLB / glTF</h3><p>Draco-ready geometry, texture atlas, real-world scale, dan optimized delivery.</p><b>REAL-TIME ASSET</b></article>
-        <article><span>04</span><h3>GIS & GeoJSON</h3><p>Georeferencing, footprint processing, metadata, dan coordinate validation.</p><b>SPATIAL DATA</b></article>
-      </div>
-      <div class="pipeline">
-        <div><small>INPUT</small><strong>GIS data & references</strong></div><i>→</i>
-        <div><small>PRODUCTION</small><strong>3D model & texture</strong></div><i>→</i>
-        <div><small>OPTIMIZATION</small><strong>LOD & GLB export</strong></div><i>→</i>
-        <div><small>OUTPUT</small><strong>Mapbox integration</strong></div>
-      </div>
-    </section>
-
-    <section class="process shell" id="process">
-      <div class="section-head"><div><p class="eyebrow"><span></span> Our workflow</p><h2>From reference<br><em>to render.</em></h2></div><p>Every asset follows a production pipeline designed for visual accuracy and real-time performance.</p></div>
-      <div class="steps">
-        <article><b>01</b><div class="step-icon">⌖</div><h3>Source & survey</h3><p>We collect drawings, imagery, coordinates, and dimensions.</p></article>
-        <article><b>02</b><div class="step-icon">◇</div><h3>Model & texture</h3><p>Clean topology, PBR materials, and precise real-world scale.</p></article>
-        <article><b>03</b><div class="step-icon">△</div><h3>Optimize & test</h3><p>LOD, texture atlases, compression, and device testing.</p></article>
-        <article><b>04</b><div class="step-icon">◎</div><h3>Deploy to Mapbox</h3><p>Georeferenced files and integration-ready delivery.</p></article>
-      </div>
-    </section>
-
-    <section class="contact shell" id="contact">
-      <p class="eyebrow light"><span></span> Have a building in mind?</p><h2>Let's put it<br><em>on the map.</em></h2>
-      <a class="button button-light" href="mailto:hello@buildora.studio">hello@buildora.studio <span>↗</span></a>
+      <div class="map-search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search places or coordinates" aria-label="Search map"><kbd>⌘ K</kbd></div>
+      <div class="map-toolbar"><button id="zoomIn" title="Zoom in">＋</button><button id="zoomOut" title="Zoom out">−</button><button id="resetNorth" title="Reset bearing">▲</button><button id="toggle3d" class="active" title="Toggle 3D">3D</button></div>
+      <div class="camera-hint"><span>↻</span><b>PUTAR KAMERA</b><small>Klik tengah + tahan + geser</small></div>
+      <div class="map-info"><span id="zoomLevel">Zoom 14.00</span><span>Standard 3D</span><span>© Mapbox</span></div>
+      <article class="selection-card" id="selectionCard">
+        <button class="close-card" id="closeCard">×</button><small>SELECTED BUILDING</small><h2 id="selectedName">Equinox Tower</h2><p id="selectedLocation">Jakarta, Indonesia</p>
+        <div><span><b id="selectedHeight">218 m</b><small>HEIGHT</small></span><span><b id="selectedFloors">48</b><small>FLOORS</small></span><span><b id="selectedFormat">Custom</b><small>FORMAT</small></span></div>
+        <button class="preview-button" id="previewButton">◇ Preview model 360°</button>
+      </article>
     </section>
   </main>
 
-  <footer class="shell"><a class="brand" href="#home"><span class="brand-mark">B</span><span>BUILDORA</span></a><p>3D architecture for the spatial web.</p><span>© 2026 Buildora Studio</span></footer>
-
   <dialog id="tokenDialog">
-    <button class="dialog-close" aria-label="Tutup">×</button><p class="eyebrow"><span></span> Mapbox setup</p><h2>Connect the live map</h2><p>Masukkan public access token Mapbox Anda. Token hanya disimpan di browser ini.</p>
-    <form id="tokenForm"><label for="mapToken">Public token</label><input id="mapToken" type="password" placeholder="pk.eyJ1..." required autocomplete="off"><button class="button" type="submit">Activate map <span>↗</span></button></form>
-    <small>Belum punya token? Buat gratis di <a href="https://account.mapbox.com/access-tokens/" target="_blank" rel="noreferrer">Mapbox</a>.</small>
+    <button class="dialog-close" id="closeDialog">×</button><span class="dialog-mark">◇</span><h2>Connect Mapbox</h2><p>Masukkan public access token Mapbox untuk menampilkan basemap satelit dan bangunan 3D.</p>
+    <form id="tokenForm"><label for="mapToken">PUBLIC ACCESS TOKEN</label><input id="mapToken" type="password" placeholder="pk.eyJ1…" required autocomplete="off"><button type="submit">Load map</button></form>
+    <small>Token disimpan hanya di browser ini. Gunakan token yang diawali <b>pk.</b></small>
   </dialog>
 
-  <dialog id="projectDialog" class="project-dialog">
-    <button class="dialog-close project-close" aria-label="Tutup">×</button>
-    <div class="dialog-model" id="dialogModel"><div class="mini-building"></div></div>
-    <div class="dialog-copy"><p class="eyebrow"><span></span> Building profile</p><h2 id="detailName">Project name</h2><p id="detailLocation">Location</p>
-      <div class="detail-specs"><div><small>HEIGHT</small><strong id="detailHeight">—</strong></div><div><small>FLOORS</small><strong id="detailFloors">—</strong></div><div><small>FORMAT</small><strong id="detailFormat">—</strong></div><div><small>SIZE</small><strong id="detailSize">—</strong></div></div>
-      <p id="detailDescription"></p><button class="button" id="viewOnMap">View on live map <span>↗</span></button>
-    </div>
+  <dialog id="modelPreviewDialog" class="preview-dialog">
+    <header><div><small>INTERACTIVE MODEL</small><h2 id="previewTitle">Equinox Tower</h2></div><button id="closePreview" aria-label="Tutup preview">×</button></header>
+    <div class="preview-stage" id="previewStage"><div class="preview-hint">Drag to rotate · Scroll to zoom</div></div>
+    <footer><span><i></i> REAL-TIME 3D</span><span>218 M · 48 FLOORS</span><button id="resetPreview">Reset view</button></footer>
   </dialog>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.js"></script>
+  <script src="https://unpkg.com/three@0.126.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.126.0/examples/js/controls/OrbitControls.js"></script>
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
 </body>
