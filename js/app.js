@@ -15,6 +15,25 @@ const selectionCard=document.querySelector('#selectionCard');
 let map;
 const markers=[];
 let is3d=true;
+let measuring=false;
+let measurePoints=[];
+
+function measureGeoJSON(){const features=[];if(measurePoints.length>=2)features.push({type:'Feature',geometry:{type:'LineString',coordinates:measurePoints},properties:{}});if(measurePoints.length)features.push({type:'Feature',geometry:{type:'MultiPoint',coordinates:measurePoints},properties:{}});return {type:'FeatureCollection',features}}
+function ensureMeasureLayers(){
+  if(!map||map.getSource('measure-source'))return;
+  map.addSource('measure-source',{type:'geojson',data:measureGeoJSON()});
+  map.addLayer({id:'measure-line',type:'line',source:'measure-source',paint:{'line-color':'#4264fb','line-width':4,'line-dasharray':[2,1]}});
+  map.addLayer({id:'measure-points',type:'circle',source:'measure-source',paint:{'circle-radius':5,'circle-color':'#d9ff43','circle-stroke-color':'#0c252c','circle-stroke-width':2}});
+}
+function measuredDistance(){
+  let total=0;
+  for(let i=1;i<measurePoints.length;i++){
+    const [lng1,lat1]=measurePoints[i-1].map(value=>value*Math.PI/180);const [lng2,lat2]=measurePoints[i].map(value=>value*Math.PI/180);
+    const dLat=lat2-lat1,dLng=lng2-lng1;const a=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;total+=6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  }
+  return total<1000?`${total.toFixed(1)} m`:`${(total/1000).toFixed(2)} km`;
+}
+function resetMeasure(){measurePoints=[];map?.getSource('measure-source')?.setData(measureGeoJSON());document.querySelector('#measureReadout').textContent='Klik peta untuk mulai mengukur · Esc untuk reset'}
 
 function enableMiddleMouseRotate(){
   const canvas=map.getCanvas();
@@ -129,13 +148,16 @@ function initMap(token){
       map.setConfigProperty('basemap','showPlaceLabels',true);
     }catch(error){}
     addPortfolioTower();
-    buildings.forEach((building,index)=>{
+    if(!document.querySelector('#modelVisibility').classList.contains('active'))map.setLayoutProperty('portfolio-skyscraper','visibility','none');
+    ensureMeasureLayers();
+    if(markers.length===0)buildings.forEach((building,index)=>{
       const element=document.createElement('button');element.className='building-marker';element.title=building.name;element.style.cssText='width:18px;height:18px;border-radius:2px;border:3px solid white;background:#8a52de;box-shadow:0 2px 8px #0009;cursor:pointer';
       element.addEventListener('click',()=>showBuilding(index));
       markers.push(new mapboxgl.Marker({element}).setLngLat(building.coordinates).setPopup(new mapboxgl.Popup({offset:14}).setHTML(`<strong>${building.name}</strong><br>${building.city}<br>${building.height} · ${building.floors} floors`)).addTo(map));
     });
   });
   map.on('move',()=>{const center=map.getCenter();document.querySelector('#coordinates').textContent=`${center.lat.toFixed(3)}, ${center.lng.toFixed(3)}`;document.querySelector('#zoomLevel').textContent=`Zoom ${map.getZoom().toFixed(2)}`});
+  map.on('click',event=>{if(!measuring)return;measurePoints.push([event.lngLat.lng,event.lngLat.lat]);map.getSource('measure-source')?.setData(measureGeoJSON());document.querySelector('#measureReadout').textContent=measurePoints.length<2?'Pilih titik berikutnya':`Jarak: ${measuredDistance()} · Klik untuk melanjutkan · Esc untuk reset`});
   map.on('error',event=>{if(event?.error?.status===401){localStorage.removeItem('buildora-mapbox-token');alert('Token Mapbox tidak valid.')}});
 }
 
@@ -147,6 +169,34 @@ document.querySelector('#zoomOut').addEventListener('click',()=>map?.zoomOut());
 document.querySelector('#resetNorth').addEventListener('click',()=>map?.easeTo({bearing:0,pitch:is3d?55:0}));
 document.querySelector('#toggle3d').addEventListener('click',event=>{is3d=!is3d;event.currentTarget.classList.toggle('active',is3d);map?.easeTo({pitch:is3d?60:0,bearing:is3d?-18:0,duration:800})});
 document.querySelector('#searchInput').addEventListener('keydown',event=>{if(event.key!=='Enter'||!map)return;const parts=event.target.value.split(',').map(Number);if(parts.length===2&&parts.every(Number.isFinite))map.flyTo({center:[parts[1],parts[0]],zoom:16})});
+document.querySelector('#modelVisibility').addEventListener('click',event=>{if(map?.getLayer('portfolio-skyscraper'))map.setLayoutProperty('portfolio-skyscraper','visibility',event.currentTarget.classList.contains('active')?'visible':'none')});
+document.querySelector('#locateButton').addEventListener('click',()=>navigator.geolocation?.getCurrentPosition(position=>map?.flyTo({center:[position.coords.longitude,position.coords.latitude],zoom:16}),()=>showToast('Lokasi tidak dapat diakses')));
+document.querySelector('#fullscreenButton').addEventListener('click',()=>document.fullscreenElement?document.exitFullscreen():document.querySelector('.workspace').requestFullscreen());
+document.querySelector('#measureButton').addEventListener('click',event=>{measuring=!measuring;event.currentTarget.classList.toggle('active',measuring);document.querySelector('.map-area').classList.toggle('measure-mode',measuring);document.querySelector('#measureReadout').classList.toggle('active',measuring);if(measuring)ensureMeasureLayers()});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&measuring)resetMeasure()});
+
+const toolPanel=document.querySelector('#toolPanel');
+const toolTitle=document.querySelector('#toolTitle');
+const toolEyebrow=document.querySelector('#toolEyebrow');
+const toolContent=document.querySelector('#toolContent');
+const basemaps=[
+  {name:'Standard 3D',style:'mapbox://styles/mapbox/standard',color:'linear-gradient(135deg,#d5dfd6,#869c8e)'},
+  {name:'Satellite',style:'mapbox://styles/mapbox/standard-satellite',color:'linear-gradient(135deg,#345343,#9b8262)'},
+  {name:'Streets',style:'mapbox://styles/mapbox/streets-v12',color:'linear-gradient(135deg,#d9ecf2,#f2d3a9)'},
+  {name:'Dark',style:'mapbox://styles/mapbox/dark-v11',color:'linear-gradient(135deg,#17242b,#55626a)'}
+];
+function showToast(message){const toast=document.querySelector('#studioToast');toast.textContent=message;toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('show'),2400)}
+function openTool(title,content,eyebrow='MAP TOOLS'){toolTitle.textContent=title;toolEyebrow.textContent=eyebrow;toolContent.innerHTML=content;toolPanel.classList.add('open')}
+function openStyles(){openTool('Basemap styles',`<div class="tool-section"><small>CHOOSE BASEMAP</small>${basemaps.map((item,index)=>`<button class="basemap-option ${index===0?'active':''}" data-style="${item.style}"><span class="basemap-swatch" style="--swatch:${item.color}"></span><span><b>${item.name}</b><br><small>Mapbox basemap</small></span></button>`).join('')}</div>`,'STYLE EDITOR')}
+document.querySelector('#closeToolPanel').addEventListener('click',()=>toolPanel.classList.remove('open'));
+document.querySelector('#stylesMenu').addEventListener('click',openStyles);
+document.querySelector('#dataMenu').addEventListener('click',()=>openTool('Project data',`<div class="tool-section"><small>LOADED DATA</small><p class="tool-info"><b>${buildings.length} building records</b><br>1 custom Three.js model<br>6 georeferenced locations<br>Mapbox Standard vector data</p></div><div class="tool-section"><button class="tool-action" onclick="document.querySelector('.upload-model').click()">＋ Import GLB / GeoJSON</button></div>`,'DATA MANAGER'));
+document.querySelector('#settingsMenu').addEventListener('click',()=>openTool('Map settings',`<div class="tool-section"><small>BASEMAP LABELS</small><label class="tool-toggle">Place labels <input type="checkbox" data-config="showPlaceLabels" checked></label><label class="tool-toggle">Road labels <input type="checkbox" data-config="showRoadLabels" checked></label><label class="tool-toggle">Points of interest <input type="checkbox" data-config="showPointOfInterestLabels" checked></label><label class="tool-toggle">3D objects <input type="checkbox" data-config="show3dObjects" checked></label></div>`,'CONFIGURATION'));
+document.querySelector('#helpMenu').addEventListener('click',()=>openTool('Navigation help',`<div class="tool-section"><small>MAP CONTROLS</small><p class="tool-info"><b>Pan</b> — klik kiri + geser<br><b>Rotate</b> — klik tengah + geser<br><b>Zoom</b> — scroll mouse<br><b>Measure</b> — pilih ikon ⌁ lalu klik titik<br><b>Mobile</b> — gunakan dua jari untuk rotasi</p></div>`,'HELP'));
+document.querySelector('#shareMenu').addEventListener('click',async()=>{const center=map?.getCenter();const url=new URL(location.href);if(center){url.searchParams.set('lng',center.lng.toFixed(5));url.searchParams.set('lat',center.lat.toFixed(5));url.searchParams.set('z',map.getZoom().toFixed(2))}try{await navigator.clipboard.writeText(url);showToast('Link peta berhasil disalin')}catch(error){prompt('Salin link peta:',url)}});
+document.querySelector('#publishMenu').addEventListener('click',()=>window.open('https://github.com/fajartegar/3d-building-portfolio/actions','_blank'));
+toolContent.addEventListener('click',event=>{const option=event.target.closest('.basemap-option');if(!option||!map)return;document.querySelectorAll('.basemap-option').forEach(button=>button.classList.toggle('active',button===option));map.setStyle(option.dataset.style);showToast('Basemap sedang dimuat')});
+toolContent.addEventListener('change',event=>{if(!event.target.dataset.config||!map)return;try{map.setConfigProperty('basemap',event.target.dataset.config,event.target.checked)}catch(error){showToast('Pengaturan ini khusus Mapbox Standard')}});
 
 const configuredToken=window.BUILDORA_CONFIG?.mapboxToken||localStorage.getItem('buildora-mapbox-token');
 if(configuredToken)initMap(configuredToken);

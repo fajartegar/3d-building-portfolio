@@ -11,6 +11,7 @@
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/camera-controls.css">
+  <link rel="stylesheet" href="css/studio-tools.css">
 </head>
 <body>
   <header class="topbar">
@@ -18,8 +19,8 @@
     <a class="logo" href="#" aria-label="Buildora Studio"><span>◇</span></a>
     <div class="breadcrumb"><b>BUILDORA</b><span>›</span><strong>3D BUILDING STUDIO</strong><span class="saved"><i></i> Saved</span></div>
     <nav class="top-actions" aria-label="Toolbar">
-      <button>Help</button><button>Data</button><button>History</button><button>Settings</button>
-      <button class="share">↗ Share</button><button class="publish">Publish…</button>
+      <button id="helpMenu">Help</button><button id="dataMenu">Data</button><button id="stylesMenu">Styles</button><button id="settingsMenu">Settings</button>
+      <button class="share" id="shareMenu">↗ Share</button><button class="publish" id="publishMenu">Publish…</button>
     </nav>
   </header>
 
@@ -34,7 +35,7 @@
         <div class="layer-row"><button class="caret">›</button><span class="layer-icon">△</span><span>Administrative boundaries</span><button class="visibility active">●</button></div>
         <div class="layer-row"><button class="caret">›</button><span class="layer-icon">▧</span><span>Mapbox Standard 3D</span><button class="visibility active">●</button></div>
         <section class="building-layer expanded">
-          <div class="layer-row group-row"><button class="caret">⌄</button><span class="layer-icon building-cube">◆</span><b>Custom 3D Models</b><button class="visibility active">●</button></div>
+          <div class="layer-row group-row"><button class="caret">⌄</button><span class="layer-icon building-cube">◆</span><b>Custom 3D Models</b><button class="visibility active" id="modelVisibility">●</button></div>
           <div id="buildingChoices" class="building-choices"></div>
         </section>
       </div>
@@ -47,7 +48,10 @@
         <div class="map-loading" id="mapLoading"><div class="loader-logo">◇</div><strong>3D Building WebGIS</strong><p>Connect Mapbox to load the 3D building basemap</p><button id="connectButton">Connect Mapbox</button></div>
       </div>
       <div class="map-search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search places or coordinates" aria-label="Search map"><kbd>⌘ K</kbd></div>
-      <div class="map-toolbar"><button id="zoomIn" title="Zoom in">＋</button><button id="zoomOut" title="Zoom out">−</button><button id="resetNorth" title="Reset bearing">▲</button><button id="toggle3d" class="active" title="Toggle 3D">3D</button></div>
+      <div class="map-toolbar"><button id="zoomIn" title="Zoom in">＋</button><button id="zoomOut" title="Zoom out">−</button><button id="resetNorth" title="Reset bearing">▲</button><button id="locateButton" title="My location">⌾</button><button id="measureButton" title="Measure distance">⌁</button><button id="fullscreenButton" title="Fullscreen">⛶</button><button id="toggle3d" class="active" title="Toggle 3D">3D</button></div>
+      <aside class="tool-panel" id="toolPanel"><header><div><small id="toolEyebrow">MAP TOOLS</small><h3 id="toolTitle">Styles</h3></div><button id="closeToolPanel">×</button></header><div id="toolContent"></div></aside>
+      <div class="measure-readout" id="measureReadout">Klik peta untuk mulai mengukur · Esc untuk reset</div>
+      <div class="studio-toast" id="studioToast"></div>
       <div class="camera-hint"><span>↻</span><b>PUTAR KAMERA</b><small>Klik tengah + tahan + geser</small></div>
       <div class="map-info"><span id="zoomLevel">Zoom 14.00</span><span>Standard 3D</span><span>© Mapbox</span></div>
       <article class="selection-card" id="selectionCard">
